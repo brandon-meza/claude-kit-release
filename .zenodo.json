@@ -1,0 +1,22 @@
+{
+  "upload_type": "software",
+  "title": "claude-kit: a portable research-agent toolkit",
+  "description": "A reusable toolkit of research-agent skills, validation hooks and project conventions for computational-science work: planning, handoff, literature triage and acceptance-gate patterns packaged so they transfer between projects and machines.",
+  "creators": [
+    {
+      "name": "Meza-González, Brandon",
+      "orcid": "0000-0003-4500-5721",
+      "affiliation": "Kyoto University"
+    }
+  ],
+  "license": "mit",
+  "access_right": "open",
+  "version": "0.1.0",
+  "keywords": [
+    "research software engineering",
+    "large language models",
+    "agent tooling",
+    "reproducibility",
+    "scientific workflows"
+  ]
+}

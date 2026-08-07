@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: >-
+  If you use claude-kit, please cite this software.
+title: "claude-kit: a portable research-agent toolkit"
+abstract: >-
+  A reusable toolkit of research-agent skills, validation hooks and project conventions for computational-science work: planning, handoff, literature triage and acceptance-gate patterns packaged so they transfer between projects and machines.
+type: software
+authors:
+  - family-names: "Meza-González"
+    given-names: "Brandon"
+    orcid: "https://orcid.org/0000-0003-4500-5721"
+    affiliation: "Kyoto University"
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/brandon-meza/claude-kit-release"
+keywords:
+  - research software engineering
+  - large language models
+  - agent tooling
+  - reproducibility
+  - scientific workflows
