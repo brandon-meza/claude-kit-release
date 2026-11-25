@@ -44,16 +44,33 @@ existing = {h.get("command") for h in grp.setdefault("hooks", []) if isinstance(
 added = [n for n, c in cmds.items() if c not in existing]
 for n, c in cmds.items():
     if c not in existing: grp["hooks"].append({"type": "command", "command": c})
-if added:
+# status line: register only if absent, so a hand-rolled one is never clobbered
+sl_added = False
+if "statusLine" not in d:
+    d["statusLine"] = {"type": "command", "command": "bash ~/.claude/statusline-command.sh"}
+    sl_added = True
+
+if added or sl_added:
     if os.path.exists(sp): shutil.copy(sp, sp + ".bak." + time.strftime("%Y%m%d%H%M%S"))
     os.makedirs(os.path.dirname(sp), exist_ok=True)
     json.dump(d, open(sp, "w"), indent=2)
-    print("  hooks  added: " + ", ".join(added))
-else:
-    print("  hooks  already present")
+if added:   print("  hooks  added: " + ", ".join(added))
+else:       print("  hooks  already present")
+if sl_added: print("  status registered statusLine in settings.json")
+else:        print("  status statusLine already configured")
 PY
 
-# 4. Codex AGENTS.md
+# 4. Status line script (symlinked, so edits in the kit are live immediately)
+SL="$CLAUDE_DIR/statusline-command.sh"
+if [ -e "$SL" ] && [ ! -L "$SL" ]; then
+  cp -p "$SL" "$SL.bak.$(date +%Y%m%d%H%M%S)"        # preserve a pre-existing real file
+  echo "  status backed up your existing $SL"
+fi
+ln -sfn "$KIT/claude/statusline-command.sh" "$SL"
+chmod +x "$KIT/claude/statusline-command.sh"
+echo "  status ~/.claude/statusline-command.sh"
+
+# 5. Codex AGENTS.md
 mkdir -p "$HOME/.codex"
 ln -sfn "$KIT/codex/AGENTS.md" "$HOME/.codex/AGENTS.md"
 echo "  codex  ~/.codex/AGENTS.md"

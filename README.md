@@ -8,9 +8,11 @@ so one `git pull` updates every project.
 ```bash
 bash install.sh
 ```
-Symlinks the four skills into `~/.claude/skills`, adds a one-line `@import` of `claude/rules.md`
-to `~/.claude/CLAUDE.md`, merges two hooks into `~/.claude/settings.json` (with backups), and links
-`codex/AGENTS.md` to `~/.codex/AGENTS.md`. Idempotent. On the next session, accept the one-time
+Symlinks every skill into `~/.claude/skills`, adds a one-line `@import` of `claude/rules.md`
+to `~/.claude/CLAUDE.md`, merges two hooks into `~/.claude/settings.json` (with backups), symlinks
+`claude/statusline-command.sh` to `~/.claude/` and registers it as `statusLine` if you have none,
+and links `codex/AGENTS.md` to `~/.codex/AGENTS.md`. Idempotent — an existing `statusLine` setting
+or a real status-line file is backed up, never clobbered. On the next session, accept the one-time
 external-import approval.
 
 ## Layout
@@ -18,6 +20,7 @@ external-import approval.
 claude/rules.md              R1–R7 + "your words → skill" map (the @import; always loaded, kept lean)
 claude/skills/               validate · handoff · resume · ultraplan  (SKILL.md + on-demand references/)
 claude/hooks/                encoding-lint.py (R6) · merge-guard.py (_x/_y)   — non-blocking warnings
+claude/statusline-command.sh  two-line status line: model | effort | ctx | usage meter | reset
 codex/AGENTS.md              Codex mirror: rules + validation checklist inline
 docs/specs/                  design spec
 CONTEXT.md                   self-contained reload doc: analysis, decisions, roadmap

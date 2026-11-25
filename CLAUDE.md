@@ -15,7 +15,7 @@ changes live global behavior for every project immediately** — no rebuild, no 
 ## Commands
 
 ```bash
-bash install.sh        # idempotent: symlink skills, @import rules, merge hooks, link AGENTS.md
+bash install.sh        # idempotent: symlink skills + status line, @import rules, merge hooks, link AGENTS.md
 ```
 `install.sh` backs up `~/.claude/CLAUDE.md` and `settings.json` (timestamped `.bak`) before editing
 and is safe to re-run. Re-run it only after **adding a new skill** (step 1 globs
@@ -43,6 +43,11 @@ on demand.
   match words already in Brandon's usage) and a short body. Heavy procedure/template/checklist
   content lives in `references/` and is read **only when the skill runs**. Preserve this two-tier
   split when editing.
+- **`claude/statusline-command.sh`** — the two-line status line (model | effort | ctx | usage
+  meter | reset, then the prompt). Symlinked to `~/.claude/statusline-command.sh`, so edits here
+  are live immediately. Reads the session JSON on stdin; the usage meter takes the first
+  `rate_limits` window the API actually sends (`seven_day` → `five_hour` → `spend_limit`),
+  because those windows are dropped independently without notice.
 - **`claude/hooks/*.py`** — non-blocking `PostToolUse(Edit|Write)` hooks. They read hook JSON on
   stdin, and on a hit print `hookSpecificOutput.additionalContext` (a warning Claude sees) and always
   `exit(0)` — they never block the edit. `encoding-lint.py` enforces R6 (non-ASCII, `\&` in Python
