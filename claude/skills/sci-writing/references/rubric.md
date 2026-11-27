@@ -27,21 +27,23 @@ consequence, not co-equal findings.
 
 **Difficulty 2 — Is the language figure-guided and reviewer-proof?**
 Metaphor-heavy prose invites reviewers to demand extra calculations to justify coined terms.
-Fix: figure-guided Wiley style — each Results paragraph opens "Figure~X shows…", then "These
-results show…". Present tense for interpretation, past tense for Methods. One idea per sentence
+Fix: figure-guided Wiley style — each Results paragraph states its claim and cites the figure in a
+trailing parenthetical "(Figure~X)", then interprets ("These results show…"). Present tense for interpretation, past tense for Methods. One idea per sentence
 (≤ ~35 words). A **controlled vocabulary**: choose 2–4 interpretive terms, define each once, and
 never introduce a synonym or metaphor for them again. Keep method names (e.g. "dynamic
 cross-correlation") only where the method is named in Methods.
 
-**The figure-first opener is a measured HOUSE OVERRIDE, scoped to observation beats.** Across 36
-accepted papers only 3.0% (generalist) / 15.4% (comp-chem) of figure references sit in subject
-position, and 0.4% / 16.0% of figure-bearing paragraphs open with one; the venue default is a
-trailing "(Fig.~2a)" — 81.7%, ratio 1 : 5.1 : 2.6 against "as shown in". Both Malay exemplars run
-36/0 and 23/2 parenthetical-vs-subject. Keep the rule — it forces the paragraph to be about a figure
-— but: (i) do not describe it as what these journals do; (ii) do **not** force it onto a
-mechanism/interpretation beat, where it inverts the author's observation→interpretation order;
-(iii) **check the named panel contains the cited analysis** — the opener makes an unsupported claim
-*look* rigorous (lessons-log 2026-08-01 (iii)).
+**The figure-first opener was a HOUSE OVERRIDE and was RETIRED as the default (2026-09-28).** A
+co-author objected to it in review, and the corpus counts below already contradicted it. Default:
+claim first, figure in a trailing parenthetical. Across 36 accepted papers only 3.0% (generalist) /
+15.4% (comp-chem) of figure references sit in subject position, and 0.4% / 16.0% of figure-bearing
+paragraphs open with one; the venue default is a trailing "(Fig.~2a)" — 81.7%, ratio 1 : 5.1 : 2.6
+against "as shown in". Both Malay exemplars run 36/0 and 23/2 parenthetical-vs-subject. A
+figure-first opener survives only on a genuine observation beat (a sentence that introduces a
+construction rather than states a finding), and then: (i) do not describe it as what these journals
+do; (ii) never use it on a mechanism/interpretation beat, where it inverts the author's
+observation→interpretation order; (iii) **check the named panel contains the cited analysis** — the
+opener makes an unsupported claim *look* rigorous (lessons-log 2026-08-01).
 
 Style exemplars the PI pointed to: `advs.201903419`, `adfm.202418863`. Length/structure
 comparators (computational MD in Advanced Science): `advs.202411445`, `advs.202521090`.
@@ -339,3 +341,17 @@ For a whole-manuscript clean pass, run **one agent per section** plus **cross-cu
 - Delivery is BEFORE→AFTER diffs through an accept/refuse/modify gate; preserve voice, LaTeX
   structure, `\cite`/`\ref` keys; never change the narrative. (Full contract in SKILL.md.)
 - Encoding hygiene and the copy-paste code-block rule are in SKILL.md step 5 and the lexicon.
+
+
+## Reviewer translation -- defining a descriptor
+
+A descriptor defined by a formula must ALSO be defined by three things, at first use:
+
+1. what a **large** value means in the reader's own field;
+2. what a **small** value means;
+3. **what it is not.**
+
+Evidence (2026-09-28): a co-author from the application field read a draft that defined a ratio
+descriptor and stated what a large value does not mean -- and still asked whether it could be read as
+a higher energy barrier. Saying what a quantity is not, once, in the reader's vocabulary, is cheaper
+than the round trip.

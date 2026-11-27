@@ -1,64 +1,114 @@
 # claude-kit
 
-Personal Claude Code + Codex kit for Brandon's computational-chemistry work (MD / LLPS / manuscripts).
-Source of truth for global skills, working rules, hooks, and the Codex mirror. Installed by symlink,
-so one `git pull` updates every project.
+Research conventions for a coding agent, packaged so they load in every project.
+
+I use coding agents ([Claude Code](https://claude.com/claude-code) and Codex) for computational-chemistry
+work: molecular dynamics, quantum chemistry, data pipelines and manuscripts. An agent can finish a step and
+report it as done while the result is still wrong. This kit holds the rules and checks I use against that:
+nine skills, two hooks that run on every edit, an installer, and the same rules mirrored for Codex.
+
+**Main rule:** a passing automated gate is not proof of correctness. "Validated" means checked against
+the live data, not "the step completed".
+
+## What is inside
+
+| Part | Where | What it does |
+|---|---|---|
+| Rules R1–R7 | `claude/rules.md` | Short working rules, loaded in every session via one `@import`, plus a "your words → skill" map |
+| 9 skills | `claude/skills/<name>/` | Procedures loaded only when a skill is triggered (table below) |
+| 2 hooks | `claude/hooks/` | Run after every `Edit`/`Write`; on a finding they return a warning to the agent as structured context. They never block an edit |
+| Installer | `install.sh` | One command; safe to run again; backs up the settings files before it edits them |
+| Status line | `claude/statusline-command.sh` | Two-line status line: model, effort, context, usage meter, reset time |
+| Codex mirror | `codex/AGENTS.md` | The same rules and validation checklist, inline, for Codex |
+
+### Skills
+
+| Skill | Use it when | What it does |
+|---|---|---|
+| `validate` | about to call a result "validated", "verified" or "done"; accepting an automated gate | Asserts against the live data: referenced columns exist, filters reach every downstream step, box size within 2× of expected, the right parser per file type, inputs on disk, controls truly randomized, acceptance count equals schema width |
+| `ultraplan` | a new multi-stage analysis or simulation arc | A full plan with an acceptance test for each stage, before any edit |
+| `ideate` | an open research problem or a stuck result | Gated stages: frame against the literature, restate the goal as one measurable target, generate candidates, rank them by novelty (or evidence, with `--robust`), feasibility on disk and fit to the target |
+| `handoff` | pausing, checkpointing, packaging runs for HPC | Writes a dated, append-only project record and a reload prompt |
+| `resume` | returning to a project | Rebuilds state from the record, memory, plans and what is on disk; one paragraph and one next action |
+| `collab-align` | a collaborator sends a manuscript, notes or a revision | Diffs versions, extracts their explicit asks, checks what can be run, pilots the crux with a negative control, then packages the result for their paper |
+| `sci-writing` | polishing a manuscript or answering reviewers | Controlled vocabulary, no intensifiers or metaphors, claim first with the figure in brackets, three-way merge of a co-author's rewrite, point-by-point response checks |
+| `poster-build` | a print-ready A0/A1 poster built from analysis scripts | LaTeX poster kit with figure builders and a table that ties every number to the analysis |
+| `scopus-research` | citation counts, abstracts or full-text sections | Command-line Scopus client; reads your own `ELSEVIER_API_KEY` |
+
+### Hooks
+
+| Hook | Files | Warns on |
+|---|---|---|
+| `encoding-lint.py` | `.tex`, `.sty`, `.py` | Non-ASCII characters (smart quotes, look-alike letters); in Python, `\&` in strings (a literal backslash in matplotlib) and f-strings with LaTeX braces |
+| `merge-guard.py` | `.py`, `.ipynb` | Column names ending `_x`/`_y`: leaked pandas merge suffixes, a sign of a join on the wrong keys |
+
+To test a hook by hand, give it the JSON it expects on stdin:
+```bash
+echo '{"tool_input":{"file_path":"/abs/path/to/file.py"}}' | python3 claude/hooks/encoding-lint.py
+```
 
 ## Install
+
 ```bash
-bash install.sh
+git clone https://github.com/brandon-meza/claude-kit-release.git claude-kit
+cd claude-kit && bash install.sh
 ```
-Symlinks every skill into `~/.claude/skills`, adds a one-line `@import` of `claude/rules.md`
-to `~/.claude/CLAUDE.md`, merges two hooks into `~/.claude/settings.json` (with backups), symlinks
-`claude/statusline-command.sh` to `~/.claude/` and registers it as `statusLine` if you have none,
-and links `codex/AGENTS.md` to `~/.codex/AGENTS.md`. Idempotent — an existing `statusLine` setting
-or a real status-line file is backed up, never clobbered. On the next session, accept the one-time
-external-import approval.
+
+The installer:
+- symlinks every skill into `~/.claude/skills`;
+- adds one `@import` of `claude/rules.md` to `~/.claude/CLAUDE.md`;
+- merges the two hooks into `~/.claude/settings.json`;
+- links the status line and registers it, but only if you have none;
+- links `codex/AGENTS.md` to `~/.codex/AGENTS.md`.
+
+It makes timestamped `.bak` copies of `CLAUDE.md`, `settings.json` and any existing status-line file
+before changing them. In the next session, accept the one-time import approval. Because everything is
+linked, a `git pull` updates every project; re-run `install.sh` only after adding a skill.
 
 ## Layout
+
 ```
-claude/rules.md              R1–R7 + "your words → skill" map (the @import; always loaded, kept lean)
-claude/skills/               validate · handoff · resume · ultraplan  (SKILL.md + on-demand references/)
-claude/hooks/                encoding-lint.py (R6) · merge-guard.py (_x/_y)   — non-blocking warnings
-claude/statusline-command.sh  two-line status line: model | effort | ctx | usage meter | reset
-codex/AGENTS.md              Codex mirror: rules + validation checklist inline
-docs/specs/                  design spec
-CONTEXT.md                   self-contained reload doc: analysis, decisions, roadmap
+claude/rules.md                    R1–R7 + "your words → skill" map (the only always-loaded file)
+claude/skills/<name>/SKILL.md      trigger description + short procedure
+claude/skills/<name>/references/   detail, read only when the skill runs
+claude/hooks/                      encoding-lint.py, merge-guard.py (non-blocking)
+claude/statusline-command.sh       status line
+codex/AGENTS.md                    Codex mirror: rules + validation checklist inline
+docs/hpc-statusline.md             status line variant for HPC nodes, with a budget cap
+docs/specs/                        design specs for roadmap items (written, not built)
+CONTEXT.md                         why the kit exists, decisions, roadmap
 ```
 
-## Skills (trigger on words already in use)
-| Skill | Fires on | Does |
-|-------|----------|------|
-| `/validate` | validate, gate, asserts, "is it running right" | asserts columns/families/filters/PBC/parser/files/controls/counts before "validated" |
-| `/handoff`  | handoff, checkpoint, pause, package for HPC | writes/append the project ledger + reload prompt |
-| `/resume`   | resume, whats next | reconstruct state from docs/memory/plans → one-para state + next action |
-| `/ultraplan`| ultraplan, deep plan | exhaustive plan + per-stage acceptance tests before edits |
+## Design
 
-## Update / add
-Edit files here, `git commit`, `git push`. Changes are live immediately (symlinks). To add a skill:
-`mkdir claude/skills/<name>` with a `SKILL.md`, then re-run `install.sh`.
+- **Small always-loaded footprint.** Only `rules.md` is loaded in every session. Each skill reads its
+  `references/` only when it runs.
+- **Triggers use words already in use.** A skill's `description` lists the phrases that should start it.
+- **Hooks warn; they do not block.** A hook adds context for the agent and always exits 0.
+- **One rule set, two agents.** `claude/rules.md` and `codex/AGENTS.md` carry the same R1–R7 and are
+  changed together.
 
-## Codex (AGENTS.md layering)
-Codex can't read `~/.claude/skills`, so the same gates are mirrored in `codex/AGENTS.md` (R1–R7 +
-the validation checklist, inline).
+## Codex
 
-Codex discovers and **merges** `AGENTS.md` files: the global `~/.codex/AGENTS.md` as the base layer,
-plus any `AGENTS.md` found from the git root down to the working directory, with more-specific files
-layering on top. `install.sh` symlinks `codex/AGENTS.md` → `~/.codex/AGENTS.md`, so these rules
-apply to **every** Codex session globally.
+Codex cannot read `~/.claude/skills`, so `codex/AGENTS.md` repeats the rules and the validation checklist
+inline. Codex merges `AGENTS.md` files: the global `~/.codex/AGENTS.md` is the base layer, and any
+`AGENTS.md` from the git root down to the working directory layers on top. The installer links only the
+global file and never touches project-level `AGENTS.md` files. Codex behaviour belongs in `AGENTS.md`, not
+in `~/.codex/rules/`, which is a command-approval allowlist.
 
-- Project-specific `AGENTS.md` files (e.g. `project-a`, `project-b`, `project-c`) are
-  **preserved and layer on top** — `install.sh` never touches them.
-- The installer deliberately does **not** symlink into project roots: that could clobber a project's
-  own `AGENTS.md`, including deep ones (`…/v6/vamp`) a shallow scan wouldn't see.
-- Codex behavioral guidance lives in `AGENTS.md`, **not** in `~/.codex/rules/` — that directory is a
-  command-approval allowlist (`prefix_rule(...)`), a separate mechanism.
-- To make these rules physically travel inside one repo (so they ship when you push/share it),
-  **append** `codex/AGENTS.md`'s content to that repo's `AGENTS.md` — don't replace its
-  project-specific text. The global link already covers behavior locally.
+## Limits
 
-Keep `codex/AGENTS.md` in sync with `claude/rules.md` (same R1–R7) when either changes.
+- This is a personal kit, written for my own projects. Some triggers and examples come from my research.
+- Some skills point to tools that are not in this kit (for example a `/deep-dive` literature skill, a
+  brainstorming skill or a sequential-thinking MCP server).
+- There is no test suite. The hooks have been tested by hand only.
+- I have not measured how often the hooks or the validation gate catch an error.
 
-## Design principle
-Keep the always-loaded footprint tiny: `rules.md` holds one-liners; every procedure/template lives
-in a skill's `references/` and is read only when that skill runs.
+## Provenance
+
+The rules and checks are my own working conventions, drawn from problems in my research projects. I
+developed the kit with a coding agent, which wrote much of the packaging and code.
+
+## Citation and licence
+
+MIT licence. Citation metadata is in `CITATION.cff`.

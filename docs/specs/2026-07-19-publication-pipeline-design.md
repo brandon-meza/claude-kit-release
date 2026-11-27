@@ -29,5 +29,5 @@ Manuscript dir: `template.tex`/`main.tex`, `figures/`, source data, and the base
 Writing manuscript prose or scientific content.
 
 ## Acceptance
-On `silk/ali` or `membrane`: produces rebuilt figures + `diff.pdf` (compiles) + a clean lint report
+On a real manuscript project: produces rebuilt figures + `diff.pdf` (compiles) + a clean lint report
 in one pass. An injected `\&` and a pasted Cyrillic char are caught by Agent C **before** commit.
